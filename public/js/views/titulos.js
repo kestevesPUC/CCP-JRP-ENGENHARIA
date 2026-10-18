@@ -33,9 +33,9 @@ const statusTag = (t, hoje) => {
 /** Ações da linha: a primeira fica visível, as demais vão para o menu "⋯" do grid. */
 const rowActions = (t, nivel) => {
   const actions = [];
-  if (!t.baixa) actions.push({ a: 'baixa', label: 'Baixar' }, { a: 'edit', label: 'Alterar' }, { a: 'rep', label: 'Reprogramar vencimento' });
-  actions.push({ a: 'notif', label: 'Notificar fornecedor' });
-  if (t.baixa && nivel === 'A') actions.push({ a: 'est', label: 'Estornar baixa' });
+  if (!t.baixa) actions.push({ a: 'baixa', label: 'Baixar' }, { a: 'edit', label: 'Alterar' }, { a: 'rep', label: 'Reprogramar', title: 'Reprogramar vencimento' });
+  actions.push({ a: 'notif', label: 'Notificar', title: 'Notificar fornecedor por WhatsApp' });
+  if (t.baixa && nivel === 'A') actions.push({ a: 'est', label: 'Estornar', title: 'Estornar baixa' });
   if (!t.baixa || nivel === 'A') actions.push({ a: 'del', label: 'Excluir', danger: true });
   return actions;
 };

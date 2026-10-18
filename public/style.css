@@ -117,7 +117,7 @@ dialog h2{margin:0 0 12px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media print{.side,.noprint,.theme-fab{display:none!important}.shell{display:block}body{background:#fff;color:#000}.card{border:0;box-shadow:none;padding:0}.content{padding:0}th{background:#eee!important;color:#000!important}}
-td .actions{flex-wrap:nowrap}
+td .actions{flex-wrap:wrap;min-width:260px;max-width:440px}
 td:nth-child(4){min-width:200px}
 a.btn svg.i,button.btn svg.i{width:16px;height:16px}
 .credit{margin:0;font-size:13px;color:var(--mute)}
@@ -216,13 +216,6 @@ dialog.confirm{width:min(440px,94vw)}
 .app-footer{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
 th .th-sort{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
 th .th-sort:hover{color:var(--ink)}th .th-sort:focus-visible{outline:3px solid var(--brand);border-radius:4px}
-details.row-menu{position:relative;display:inline-block}
-details.row-menu>summary{list-style:none;cursor:pointer}
-details.row-menu>summary::-webkit-details-marker{display:none}
-.menu-list{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:190px;background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;box-shadow:var(--shadow);padding:4px;display:grid}
-.menu-item{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 12px;border-radius:8px;text-align:left;font-size:14px}
-.menu-item:hover,.menu-item:focus-visible{background:var(--brand-soft)}
-.menu-item.danger{color:var(--bad)}
 .grid-actions{display:flex;gap:10px;margin-left:auto;flex-wrap:wrap}
 @media print{.dash-toolbar,.link-btn{display:none}}
 

@@ -9,8 +9,8 @@ import { icon } from '../icons.js';
  * @param {object} config
  * @param {{label:string, align?:'right', cell:(row:object)=>string, sort?:(row:object)=>string|number}[]} config.columns
  *        `sort` habilita a ordenação ao clicar no cabeçalho.
- * @param {(row:object)=>{a:string,label:string,danger?:boolean}[]} [config.rowActions] ações da linha: a primeira fica
- *        visível e as demais vão para o menu "⋯" (com 2 ou menos, todas ficam visíveis).
+ * @param {(row:object)=>{a:string,label:string,title?:string,danger?:boolean}[]} [config.rowActions] ações da linha; cada uma é um botão
+ *        visível (`title` opcional mostra o nome completo ao passar o mouse).
  * @param {string} [config.search] texto inicial da pesquisa
  * @param {string} [config.searchPlaceholder]
  * @param {number} [config.debounceMs] atraso da pesquisa (use > 0 quando a busca vai ao servidor)
@@ -62,13 +62,9 @@ export function createGrid(host, config) {
   const info = host.querySelector('.grid-info');
   const tbody = host.querySelector('tbody');
 
-  const actionButton = (action, inMenu) => `<button type="button" class="${inMenu ? 'menu-item' : 'btn alt sm'}${action.danger ? ' danger' : ''}" data-a="${action.a}">${esc(action.label)}</button>`;
-  const actionsCell = (row) => {
-    const actions = rowActions(row);
-    if (actions.length <= 2) return actions.map((a) => actionButton(a, false)).join('');
-    const [primary, ...rest] = actions;
-    return `${actionButton(primary, false)}<details class="row-menu"><summary class="btn alt sm" aria-label="Mais ações">⋯</summary><div class="menu-list">${rest.map((a) => actionButton(a, true)).join('')}</div></details>`;
-  };
+  // Cada ação é um botão visível na linha (nada fica escondido em menus); `title` mostra o nome completo ao passar o mouse.
+  const actionButton = (action) => `<button type="button" class="btn alt sm${action.danger ? ' danger' : ''}" data-a="${action.a}" title="${esc(action.title || action.label)}">${esc(action.label)}</button>`;
+  const actionsCell = (row) => rowActions(row).map(actionButton).join('');
 
   const sortedRows = () => {
     if (sort.index < 0) return rows;
@@ -117,14 +113,8 @@ export function createGrid(host, config) {
   tbody.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-a]');
     if (!button || !onAction) return;
-    button.closest('details')?.removeAttribute('open');
     const row = rows.find((r) => String(r.id) === button.closest('tr').dataset.id);
     if (row) onAction(button.dataset.a, row);
-  });
-
-  // Fecha o menu "⋯" ao clicar fora dele.
-  document.addEventListener('click', (event) => {
-    host.querySelectorAll('details.row-menu[open]').forEach((d) => { if (!d.contains(event.target)) d.removeAttribute('open'); });
   });
 
   return {
