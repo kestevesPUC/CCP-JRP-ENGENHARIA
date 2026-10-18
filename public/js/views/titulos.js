@@ -8,6 +8,8 @@ import { createGrid } from '../components/grid.js';
 import { openFilterDialog } from '../components/filterDialog.js';
 import { openImportDialog } from '../components/importDialog.js';
 import { maskAttrs, formatMoneyInput, parseMoney } from '../masks.js';
+import { openWhatsAppDialog } from '../components/whatsappDialog.js';
+import { mensagemFornecedor } from '../whatsappMessages.js';
 
 const DEFAULT_FILTERS = { status: 'abertos' };
 const STATUS_LABEL = { abertos: 'Em aberto', pagos: 'Pagos', '': 'Todos' };
@@ -32,6 +34,7 @@ const statusTag = (t, hoje) => {
 const rowActions = (t, nivel) => {
   const actions = [];
   if (!t.baixa) actions.push({ a: 'baixa', label: 'Baixar' }, { a: 'edit', label: 'Alterar' }, { a: 'rep', label: 'Reprogramar vencimento' });
+  actions.push({ a: 'notif', label: 'Notificar fornecedor' });
   if (t.baixa && nivel === 'A') actions.push({ a: 'est', label: 'Estornar baixa' });
   if (!t.baixa || nivel === 'A') actions.push({ a: 'del', label: 'Excluir', danger: true });
   return actions;
@@ -120,6 +123,12 @@ async function runAction(action, titulo, reload) {
     if (action === 'edit') return formTitulo(titulo, reload);
     if (action === 'baixa') return formBaixa(titulo, reload);
     if (action === 'rep') return formReprogramacao(titulo, reload);
+    if (action === 'notif') {
+      const fornecedor = state.lists.fornecedores.find((f) => f.id === titulo.codig);
+      return openWhatsAppDialog({
+        title: `Notificar ${titulo.fornecedor}`, phone: fornecedor?.fone, message: mensagemFornecedor(titulo, today()), context: `Aviso ao fornecedor sobre o título ${titulo.docum}`,
+      });
+    }
     if (action === 'del' && await confirmDialog({ title: 'Excluir título', message: `Excluir o título ${titulo.docum} de ${titulo.fornecedor}? Esta ação não pode ser desfeita.`, confirmLabel: 'Excluir', danger: true })) {
       await api('DELETE', `/api/titulos/${titulo.id}`);
       await reload();

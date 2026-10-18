@@ -3,8 +3,8 @@ const assert = require('node:assert');
 const { buildApplication } = require('../../src/compositionRoot');
 
 /** Sobe a aplicação completa com SQLite em memória e um cliente HTTP com cookie de sessão. */
-async function createTestApp({ cnpjGateway, clock } = {}) {
-  const app = buildApplication({ dbFile: ':memory:', logger: { error() {} }, ...(cnpjGateway && { cnpjGateway }), ...(clock && { clock }) });
+async function createTestApp({ cnpjGateway, clock, whatsappGateway } = {}) {
+  const app = buildApplication({ dbFile: ':memory:', logger: { error() {} }, ...(cnpjGateway && { cnpjGateway }), ...(clock && { clock }), ...(whatsappGateway && { whatsappGateway }) });
   const { fornecedores, naturezas, centros, usuarios } = app.repositories;
 
   fornecedores.create({ nome: 'FORN X' });

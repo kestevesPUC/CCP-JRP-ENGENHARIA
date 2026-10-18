@@ -23,7 +23,16 @@ const TituloValidator = require('./domain/validation/TituloValidator');
 const BaixaValidator = require('./domain/validation/BaixaValidator');
 const ProfilePhotoValidator = require('./domain/validation/ProfilePhotoValidator');
 const TituloPolicy = require('./domain/policies/TituloPolicy');
-const { FORNECEDOR_FIELDS, FORNECEDOR_DATE_FIELDS, NATUREZA_FIELDS, CENTRO_FIELDS } = require('./domain/cadastros');
+const { FORNECEDOR_FIELDS, FORNECEDOR_DATE_FIELDS, CLIENTE_FIELDS, NATUREZA_FIELDS, CENTRO_FIELDS } = require('./domain/cadastros');
+const ClienteRepository = require('./infrastructure/repositories/ClienteRepository');
+const ReceberRepository = require('./infrastructure/repositories/ReceberRepository');
+const ReceberValidator = require('./domain/validation/ReceberValidator');
+const RecebimentoValidator = require('./domain/validation/RecebimentoValidator');
+const ReceberService = require('./application/ReceberService');
+const ReceberController = require('./presentation/http/controllers/ReceberController');
+const NullWhatsAppGateway = require('./infrastructure/whatsapp/NullWhatsAppGateway');
+const WhatsAppService = require('./application/WhatsAppService');
+const WhatsAppController = require('./presentation/http/controllers/WhatsAppController');
 
 const AuditTrail = require('./application/AuditTrail');
 const AuditService = require('./application/AuditService');
@@ -73,10 +82,11 @@ const DEFAULT_PUBLIC_DIR = path.join(__dirname, '..', 'public');
  * @param {() => string} [options.clock] data de hoje (ISO) usada pelo dashboard (trocável em testes)
  * @param {{status(): object, check(): Promise<object>, installNow(): void}} [options.updater] atualizador (o Electron injeta o real)
  * @param {string} [options.version] versão exibida (padrão: package.json)
+ * @param {object} [options.whatsappGateway] conexão com o WhatsApp (o Electron injeta a real; padrão: indisponível)
  */
 function buildApplication({
   dbFile, publicDir = DEFAULT_PUBLIC_DIR, logger = console, cnpjGateway = new ReceitaWsGateway(), clock,
-  updater = new NoUpdater(), version = require('../package.json').version,
+  updater = new NoUpdater(), version = require('../package.json').version, whatsappGateway = new NullWhatsAppGateway(),
 }) {
   const db = new SqliteDatabase(dbFile);
 
@@ -84,6 +94,8 @@ function buildApplication({
   const naturezas = new NaturezaRepository(db);
   const centros = new CentroRepository(db);
   const usuarios = new UsuarioRepository(db);
+  const clientes = new ClienteRepository(db);
+  const receber = new ReceberRepository(db);
   const titulos = new TituloRepository(db);
   const auditRepository = new AuditRepository(db);
 
@@ -96,9 +108,13 @@ function buildApplication({
   const tituloValidator = new TituloValidator({ fornecedores, naturezas, centros });
   const baixaValidator = new BaixaValidator();
   const tituloService = new TituloService({ titulos, tituloValidator, baixaValidator, policy: new TituloPolicy(), audit });
+  const receberService = new ReceberService({
+    receber, validator: new ReceberValidator({ clientes }), recebimentoValidator: new RecebimentoValidator(), audit,
+  });
+  const whatsappService = new WhatsAppService({ gateway: whatsappGateway, audit });
   const relatorioService = new RelatorioService({ titulos, fornecedores, naturezas, centros });
   const csvWriter = new CsvWriter();
-  const exportService = new ExportService({ csvWriter, titulos, fornecedores, naturezas, centros, auditRepository });
+  const exportService = new ExportService({ csvWriter, titulos, fornecedores, naturezas, centros, auditRepository, clientes, receber });
 
   const importService = new CsvImportService({
     importers: Object.fromEntries([
@@ -122,7 +138,10 @@ function buildApplication({
     cadastro('fornecedores', 'fornecedor', fornecedores, FORNECEDOR_FIELDS, (id) => titulos.countByFornecedor(id) > 0),
     cadastro('naturezas', 'natureza', naturezas, NATUREZA_FIELDS, (id) => titulos.countByNatureza(id) > 0),
     cadastro('centros', 'centro', centros, CENTRO_FIELDS, (id) => titulos.countByCentro(id) > 0),
+    cadastro('clientes', 'cliente', clientes, CLIENTE_FIELDS, (id) => receber.countByCliente(id) > 0),
     new TituloController(tituloService),
+    new ReceberController(receberService),
+    new WhatsAppController(whatsappService),
     new RelatorioController(relatorioService, exportService),
     new ExportController(exportService),
     new ImportController(importService),
@@ -143,7 +162,9 @@ function buildApplication({
 
   return {
     db, httpServer, adminBootstrap, hasher,
-    repositories: { fornecedores, naturezas, centros, usuarios, titulos },
+    repositories: { fornecedores, naturezas, centros, usuarios, titulos, clientes, receber },
+    whatsapp: whatsappService,
+    whatsappGateway,
   };
 }
 

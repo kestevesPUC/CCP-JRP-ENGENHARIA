@@ -5,6 +5,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { buildApplication } = require('./src/compositionRoot');
 const DailyBackup = require('./src/infrastructure/backup/DailyBackup');
+const WhatsAppWebGateway = require('./src/infrastructure/whatsapp/WhatsAppWebGateway');
 
 // PASTA DE DADOS FIXA — não altere. É aqui que fica o banco (ccp.sqlite). O instalador NÃO a remove ao desinstalar,
 // então reinstalar ou atualizar o programa mantém todos os dados. (--user-data-dir ou CCP_USER_DATA servem só para testes.)
@@ -58,7 +59,9 @@ async function boot() {
     fs.copyFileSync(seed, dbFile);
   }
   const updater = createUpdater();
-  application = buildApplication({ dbFile, ...(updater && { updater }) });
+  // WhatsApp: a sessão (QR Code lido uma vez) fica em AppData\ccp-node\whatsapp e sobrevive a atualizações e reinstalações.
+  const whatsappGateway = new WhatsAppWebGateway({ dataDir: path.join(app.getPath('userData'), 'whatsapp') });
+  application = buildApplication({ dbFile, whatsappGateway, ...(updater && { updater }) });
   const password = application.adminBootstrap.ensureAdmin();
   const { port } = await application.httpServer.listen(0);
   const url = `http://127.0.0.1:${port}`;
@@ -86,6 +89,7 @@ async function boot() {
   });
   win.loadURL(url);
   scheduleMaintenance(updater);
+  whatsappGateway.restore().catch((error) => console.error('[whatsapp]', error.message));
 }
 
 app.on('second-instance', () => {
@@ -95,6 +99,14 @@ app.on('second-instance', () => {
   }
 });
 app.whenReady().then(boot);
+// Encerra o navegador oculto do WhatsApp antes de sair (a sessão é mantida).
+let whatsappStopped = false;
+app.on('before-quit', (event) => {
+  if (whatsappStopped || !application) return;
+  event.preventDefault();
+  whatsappStopped = true;
+  application.whatsappGateway.stop().catch(() => {}).finally(() => app.quit());
+});
 app.on('window-all-closed', async () => {
   timers.forEach((t) => { clearTimeout(t); clearInterval(t); });
   if (application) {

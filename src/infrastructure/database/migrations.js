@@ -88,6 +88,32 @@ const MIGRATIONS = [
   ALTER TABLE usuarios ADD COLUMN nascimento TEXT NOT NULL DEFAULT '';
   ALTER TABLE fornecedores ADD COLUMN nasc TEXT NOT NULL DEFAULT '';
   `,
+  // Contas a receber: clientes (devedores) e títulos a receber. Valores em centavos; datas ISO.
+  `
+  CREATE TABLE clientes (
+    id INTEGER PRIMARY KEY, nome TEXT NOT NULL, pess TEXT NOT NULL DEFAULT '', ende TEXT NOT NULL DEFAULT '',
+    bair TEXT NOT NULL DEFAULT '', cida TEXT NOT NULL DEFAULT '', esta TEXT NOT NULL DEFAULT '', cep TEXT NOT NULL DEFAULT '',
+    fone TEXT NOT NULL DEFAULT '', fax TEXT NOT NULL DEFAULT '', cgc TEXT NOT NULL DEFAULT '', insc TEXT NOT NULL DEFAULT '',
+    con1 TEXT NOT NULL DEFAULT '', con2 TEXT NOT NULL DEFAULT '', nasc TEXT NOT NULL DEFAULT ''
+  );
+  CREATE TABLE receber (
+    id           INTEGER PRIMARY KEY,
+    cliente_id   INTEGER NOT NULL REFERENCES clientes(id),
+    docum        TEXT NOT NULL,
+    histo        TEXT NOT NULL,
+    dt_venc      TEXT NOT NULL,
+    dt_emi       TEXT NOT NULL,
+    valor_cents  INTEGER NOT NULL CHECK (valor_cents > 0),
+    forma        TEXT NOT NULL DEFAULT '',
+    dt_rec       TEXT,
+    rec_cents    INTEGER,
+    juros_cents  INTEGER,
+    desco_cents  INTEGER
+  );
+  CREATE INDEX idx_receber_venc ON receber(dt_venc);
+  CREATE INDEX idx_receber_rec ON receber(dt_rec);
+  CREATE INDEX idx_receber_cliente ON receber(cliente_id);
+  `,
 ];
 
 module.exports = MIGRATIONS;

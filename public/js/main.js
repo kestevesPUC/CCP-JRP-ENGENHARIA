@@ -17,6 +17,8 @@ import { viewTitulos } from './views/titulos.js';
 import { viewCadastro } from './views/cadastro.js';
 import { viewRelatorios } from './views/relatorios.js';
 import { viewUsuarios } from './views/usuarios.js';
+import { viewReceber } from './views/receber.js';
+import { viewAdministracao } from './views/administracao.js';
 
 const root = document.getElementById('app');
 
@@ -26,13 +28,16 @@ const CREDIT = '<p class="credit">Desenvolvido por <a href="https://kaio-gomes-s
 // [id, rótulo, ícone, subtítulo, tela, somente nível A?]
 const SECTIONS = [
   ['dashboard', 'Dashboard', 'home', 'Indicadores e gráficos para decidir', viewDashboard],
-  ['titulos', 'Movimento', 'file', 'Incluir, baixar e reprogramar títulos', viewTitulos],
+  ['titulos', 'Contas a pagar', 'file', 'Incluir, baixar e reprogramar títulos', viewTitulos],
+  ['receber', 'Contas a receber', 'cash', 'Títulos a receber, recebimentos e cobrança por WhatsApp', viewReceber],
   ['fornecedores', 'Fornecedores', 'truck', 'Cadastro de fornecedores', () => viewCadastro('fornecedores')],
+  ['clientes', 'Clientes', 'users', 'Cadastro de clientes (devedores)', () => viewCadastro('clientes')],
   ['naturezas', 'Naturezas', 'tag', 'Naturezas de pagamento', () => viewCadastro('naturezas')],
   ['centros', 'Centros de custo', 'layers', 'Centros de custo para rateio', () => viewCadastro('centros')],
   ['relatorios', 'Relatórios', 'chart', 'Consultas, impressão e exportação CSV', viewRelatorios],
   ['usuarios', 'Usuários', 'users', 'Acesso e backup', viewUsuarios, true],
   ['auditoria', 'Auditoria', 'shield', 'Quem fez o quê e quando', viewAuditoria, true],
+  ['administracao', 'Administração', 'settings', 'Integrações e configurações do sistema', viewAdministracao, true],
 ];
 let current = 'dashboard';
 

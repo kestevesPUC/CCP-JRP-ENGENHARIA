@@ -16,6 +16,19 @@ const TITULO_COLUMNS = [
   text('Rateio (centro: valor)', (t) => t.rateio.map((r) => `${r.cc}: ${r.valor.toFixed(2).replace('.', ',')}`).join(' | ')),
 ];
 
+const PESSOA_COLUMNS = [
+  int('Código', (r) => r.id), text('Nome', (r) => r.nome), text('Pessoa', (r) => r.pess), text('CNPJ/CPF', (r) => r.cgc), text('Insc. estadual', (r) => r.insc),
+  text('Endereço', (r) => r.ende), text('Bairro', (r) => r.bair), text('Cidade', (r) => r.cida), text('UF', (r) => r.esta), text('CEP', (r) => r.cep),
+  text('Fone', (r) => r.fone), text('Fax', (r) => r.fax), text('Contato 1', (r) => r.con1), text('Contato 2', (r) => r.con2), text('Aniversário', (r) => r.nasc),
+];
+
+const RECEBER_COLUMNS = [
+  int('Código', (t) => t.id), text('Cliente', (t) => t.clienteNome), text('Documento', (t) => t.docum), text('Histórico', (t) => t.histo),
+  date('Vencimento', (t) => t.dtvec), date('Emissão', (t) => t.dtemi), money('Valor', (t) => t.valor), text('Forma', (t) => t.forma),
+  text('Situação', (t) => (t.recebimento ? 'RECEBIDO' : 'EM ABERTO')), date('Recebimento', (t) => t.recebimento?.dtrec), money('Valor recebido', (t) => t.recebimento?.receb),
+  money('Juros', (t) => t.recebimento?.juros), money('Desconto', (t) => t.recebimento?.desco),
+];
+
 const AUDITORIA_COLUMNS = [
   text('Data/hora', (a) => new Date(a.em).toLocaleString('pt-BR')), text('Usuário', (a) => a.usuario), text('Ação', (a) => a.acao),
   text('Entidade', (a) => a.entidade), int('Código', (a) => a.entidadeId), text('Descrição', (a) => a.descricao),
@@ -40,7 +53,7 @@ class ExportService {
    * @param {import('../infrastructure/repositories/CentroRepository')} deps.centros
    * @param {import('../infrastructure/repositories/AuditRepository')} deps.auditRepository
    */
-  constructor({ csvWriter, titulos, fornecedores, naturezas, centros, auditRepository }) {
+  constructor({ csvWriter, titulos, fornecedores, naturezas, centros, auditRepository, clientes, receber }) {
     this.csvWriter = csvWriter;
     this.entidades = {
       fornecedores: {
@@ -51,6 +64,8 @@ class ExportService {
           text('Fone', (r) => r.fone), text('Fax', (r) => r.fax), text('Contato 1', (r) => r.con1), text('Contato 2', (r) => r.con2), text('Aniversário', (r) => r.nasc),
         ],
       },
+      clientes: { rows: () => clientes.findAll(), columns: PESSOA_COLUMNS },
+      receber: { rows: (filters) => receber.search(filters), columns: RECEBER_COLUMNS },
       naturezas: { rows: () => naturezas.findAll(), columns: [int('Código', (r) => r.id), text('Descrição', (r) => r.nome)] },
       centros: { rows: () => centros.findAll(), columns: [int('Código', (r) => r.id), text('Descrição', (r) => r.nome)] },
       titulos: { rows: (filters) => titulos.search(filters), columns: TITULO_COLUMNS },

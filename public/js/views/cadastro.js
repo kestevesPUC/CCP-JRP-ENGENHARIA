@@ -55,6 +55,10 @@ const RESOURCES = {
   },
 };
 
+RESOURCES.clientes = {
+  ...RESOURCES.fornecedores, singular: 'cliente', plural: 'clientes', newLabel: 'Novo cliente', placeholder: 'Pesquisar por nome, CNPJ/CPF, cidade ou telefone…', noImport: true,
+};
+
 const FILTER_LABELS = { pess: 'Pessoa', esta: 'UF', cida: 'Cidade', uso: 'Utilização' };
 const USO_LABEL = { sim: 'Em uso', nao: 'Sem uso' };
 
@@ -80,7 +84,7 @@ export async function viewCadastro(resource) {
     newLabel: cfg.newLabel,
     onNew: editable ? () => openForm(resource, cfg, null, reload) : undefined,
     onExport: () => { location.href = `/api/exportar/${resource}`; },
-    onImport: editable ? () => openImportDialog({ entity: resource, title: `Importar ${cfg.plural}`, onDone: reload }) : undefined,
+    onImport: editable && !cfg.noImport ? () => openImportDialog({ entity: resource, title: `Importar ${cfg.plural}`, onDone: reload }) : undefined,
     onSearch: (q) => { mem.q = q; apply(); },
     onFilters: () => openFilterDialog({
       title: `Filtros — ${cfg.singular}`, fields: cfg.filterFields(), values: mem.filters,
@@ -111,7 +115,7 @@ function openForm(resource, cfg, record, reload) {
     (data) => api(record ? 'PUT' : 'POST', `/api/${resource}${record ? `/${record.id}` : ''}`, data),
     async () => { await reload(); notify(record ? 'Registro alterado' : 'Registro cadastrado'); },
   );
-  if (resource === 'fornecedores') attachCnpjLookup(document.getElementById('df'), document.getElementById('cnpjStatus'));
+  if (resource === 'fornecedores' || resource === 'clientes') attachCnpjLookup(document.getElementById('df'), document.getElementById('cnpjStatus'));
 }
 
 async function removeRecord(resource, record, reload) {
