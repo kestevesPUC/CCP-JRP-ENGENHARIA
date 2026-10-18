@@ -48,6 +48,19 @@ function kpi({ label, value, hint, tone = '', iconName, action }) {
     <span class="kpi-body"><span class="kpi-label">${esc(label)}</span><b>${esc(value)}</b><small>${esc(hint)}</small></span></${action ? 'button' : 'div'}>`;
 }
 
+/** Reduz a fonte do valor até caber no cartão: números grandes (ex.: R$ 10.000.000,00) não podem estourar a largura. */
+function fitKpiValues() {
+  document.querySelectorAll('.kpi-body b').forEach((el) => {
+    el.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 11) {
+      size -= 1;
+      el.style.fontSize = `${size}px`;
+    }
+  });
+}
+window.addEventListener('resize', fitKpiValues);
+
 function render(d) {
   const i = d.indicadores;
   const delta = i.pagoMesAnterior > 0 ? Math.round(((i.pagoMes - i.pagoMesAnterior) / i.pagoMesAnterior) * 100) : null;
@@ -91,6 +104,7 @@ function render(d) {
       <p class="dash-more"><button type="button" class="btn alt sm" data-kpi="abertos">Ver todos em Contas a pagar</button></p></section>`;
 
   document.getElementById('period').onchange = (event) => { period = Number(event.target.value); load(); };
+  fitKpiValues();
   view().querySelectorAll('[data-kpi]').forEach((el) => {
     el.onclick = () => {
       const { hoje } = d;
