@@ -19,8 +19,8 @@ export async function openWhatsAppDialog({ title, phone = '', message, context }
 
   openDialog(`<h2>${esc(title)}</h2>${warning}
     <div class="form-grid"><label>Telefone (WhatsApp)<input name="telefone" ${maskAttrs('phone')} required value="${esc(maskPhone(phone))}"></label></div>
-    <label style="margin-top:12px">Mensagem<textarea name="mensagem" rows="7" maxlength="1000" required>${esc(message)}</textarea></label>
-    <p><small>Revise antes de enviar.${linked && status.numero ? ` A mensagem sai do WhatsApp vinculado (${esc(status.nome || '')} +${esc(status.numero)}).` : ''}</small></p>`,
+    <label style="margin-top:12px">Mensagem<textarea name="mensagem" rows="15" maxlength="1000" required>${esc(message)}</textarea></label>
+    <p><small>Revise antes de enviar. Texto entre *asteriscos* aparece em <b>negrito</b> no WhatsApp.${linked && status.numero ? ` A mensagem sai do WhatsApp vinculado (${esc(status.nome || '')} +${esc(status.numero)}).` : ''}</small></p>`,
   (data) => api('POST', '/api/whatsapp/enviar', { ...data, contexto: context }),
   () => notify('Mensagem enviada pelo WhatsApp'),
   { confirmLabel: 'Enviar pelo WhatsApp', extraButtons: '<button type="button" class="btn alt" id="waCopy">Copiar mensagem</button>' });
