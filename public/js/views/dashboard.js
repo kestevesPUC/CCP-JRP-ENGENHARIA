@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { esc, brl, dt } from '../format.js';
+import { esc, brl, dt, dueDate } from '../format.js';
 import { icon } from '../icons.js';
 import { view, fail } from '../ui.js';
 import { columnChart, barList } from '../components/charts.js';
@@ -85,10 +85,10 @@ function render(d) {
 
     <section class="card"><h2>Próximos vencimentos</h2><p class="chart-sub">Os títulos em aberto mais urgentes (vencidos primeiro)</p>
       <div class="wrap"><table><thead><tr><th>Vencimento</th><th>Fornecedor</th><th>Documento</th><th>Histórico</th><th class="n">Valor</th><th>Situação</th></tr></thead><tbody>
-      ${d.proximosVencimentos.map((t) => `<tr><td>${dt(t.dtvec)}</td><td>${esc(t.fornecedor)}</td><td>${esc(t.docum)}</td><td>${esc(t.histo)}</td><td class="n">${brl(t.valor)}</td>
-        <td>${t.dtvec < d.hoje ? `<span class="tag venc">${icon('alert')}Vencido</span>` : t.dtvec === d.hoje ? `<span class="tag hoje">${icon('calendar')}Vence hoje</span>` : `<span class="tag aberto">${icon('clock')}Em aberto</span>`}</td></tr>`).join('')
+      ${d.proximosVencimentos.map((t) => `<tr><td>${dt(dueDate(t))}${t.dtrep ? '<br><small>reprogramado</small>' : ''}</td><td>${esc(t.fornecedor)}</td><td>${esc(t.docum)}</td><td>${esc(t.histo)}</td><td class="n">${brl(t.valor)}</td>
+        <td>${dueDate(t) < d.hoje ? `<span class="tag venc">${icon('alert')}Vencido</span>` : dueDate(t) === d.hoje ? `<span class="tag hoje">${icon('calendar')}Vence hoje</span>` : `<span class="tag aberto">${icon('clock')}Em aberto</span>`}</td></tr>`).join('')
         || '<tr><td colspan="6" class="empty">Nenhum título em aberto.</td></tr>'}</tbody></table></div>
-      <p class="dash-more"><button type="button" class="btn alt sm" data-kpi="abertos">Ver todos no Movimento</button></p></section>`;
+      <p class="dash-more"><button type="button" class="btn alt sm" data-kpi="abertos">Ver todos em Contas a pagar</button></p></section>`;
 
   document.getElementById('period').onchange = (event) => { period = Number(event.target.value); load(); };
   view().querySelectorAll('[data-kpi]').forEach((el) => {

@@ -8,7 +8,7 @@ const SELECT = `
   JOIN naturezas n ON n.id = t.natureza_id`;
 
 const ORDERS = {
-  venc: 't.dt_venc, t.id',
+  venc: 'COALESCE(t.dt_rep, t.dt_venc), t.id',
   pag: 't.dt_pag, t.id',
   rep: 't.dt_rep, t.id',
 };
@@ -82,8 +82,9 @@ class TituloRepository {
     if (filters.valor) add('t.valor_cents = ?', toCents(filters.valor));
     if (filters.status === 'abertos') where.push('t.dt_pag IS NULL');
     if (filters.status === 'pagos') where.push('t.dt_pag IS NOT NULL');
-    if (filters.de) add('t.dt_venc >= ?', filters.de);
-    if (filters.ate) add('t.dt_venc <= ?', filters.ate);
+    // "Vencimento" nos filtros é o vencimento efetivo (reprogramado, se houver).
+    if (filters.de) add('COALESCE(t.dt_rep, t.dt_venc) >= ?', filters.de);
+    if (filters.ate) add('COALESCE(t.dt_rep, t.dt_venc) <= ?', filters.ate);
     if (filters.pagDe) add('t.dt_pag >= ?', filters.pagDe);
     if (filters.pagAte) add('t.dt_pag <= ?', filters.pagAte);
     if (filters.repDe) add('t.dt_rep >= ?', filters.repDe);
@@ -116,9 +117,11 @@ class TituloRepository {
 
   update(id, titulo) {
     return this.db.transaction(() => {
-      this.db.prepare(`UPDATE titulos SET fornecedor_id = ?, natureza_id = ?, docum = ?, histo = ?, dt_venc = ?, dt_emi = ?,
+      // Ao alterar o vencimento original, a reprogramação anterior deixa de valer (a nova data passa a ser a efetiva).
+      this.db.prepare(`UPDATE titulos SET dt_rep = CASE WHEN dt_venc <> ? THEN NULL ELSE dt_rep END, valre_cents = CASE WHEN dt_venc <> ? THEN 0 ELSE valre_cents END,
+        fornecedor_id = ?, natureza_id = ?, docum = ?, histo = ?, dt_venc = ?, dt_emi = ?,
         valor_cents = ?, local_pg = ?, notaf = ? WHERE id = ?`)
-        .run(titulo.codig, titulo.natur, titulo.docum, titulo.histo, titulo.dtvec, titulo.dtemi, toCents(titulo.valor), titulo.local, titulo.notaf, Number(id));
+        .run(titulo.dtvec, titulo.dtvec, titulo.codig, titulo.natur, titulo.docum, titulo.histo, titulo.dtvec, titulo.dtemi, toCents(titulo.valor), titulo.local, titulo.notaf, Number(id));
       this.#replaceRateio(id, titulo.rateio);
       return this.findById(id);
     });
@@ -149,9 +152,9 @@ class TituloRepository {
     const row = this.db.prepare(`
       SELECT
         COUNT(*) AS abertos, COALESCE(SUM(valor_cents), 0) AS total_aberto,
-        COALESCE(SUM(dt_venc < ?), 0) AS vencidos,
-        COALESCE(SUM(CASE WHEN dt_venc < ? THEN valor_cents END), 0) AS total_vencido,
-        COALESCE(SUM(CASE WHEN dt_venc = ? THEN valor_cents END), 0) AS hoje
+        COALESCE(SUM(COALESCE(dt_rep, dt_venc) < ?), 0) AS vencidos,
+        COALESCE(SUM(CASE WHEN COALESCE(dt_rep, dt_venc) < ? THEN valor_cents END), 0) AS total_vencido,
+        COALESCE(SUM(CASE WHEN COALESCE(dt_rep, dt_venc) = ? THEN valor_cents END), 0) AS hoje
       FROM titulos WHERE dt_pag IS NULL`).get(today, today, today);
     return {
       abertos: row.abertos, totalAberto: fromCents(row.total_aberto), vencidos: row.vencidos, totalVencido: fromCents(row.total_vencido), hoje: fromCents(row.hoje),

@@ -1,4 +1,5 @@
 'use strict';
+// Em todas as consultas, o vencimento considerado é o EFETIVO: a data reprogramada (dt_rep), quando existe, senão o vencimento original (dt_venc).
 const { fromCents } = require('../../domain/money');
 
 const money = (cents) => fromCents(cents || 0);
@@ -15,12 +16,12 @@ class DashboardRepository {
     const row = this.db.prepare(`
       SELECT
         COUNT(*) AS qtd, COALESCE(SUM(valor_cents), 0) AS total,
-        COALESCE(SUM(dt_venc < @today), 0) AS qtd_vencidos,
-        COALESCE(SUM(CASE WHEN dt_venc < @today THEN valor_cents END), 0) AS total_vencidos,
-        COALESCE(SUM(dt_venc = @today), 0) AS qtd_hoje,
-        COALESCE(SUM(CASE WHEN dt_venc = @today THEN valor_cents END), 0) AS total_hoje,
-        COALESCE(SUM(dt_venc >= @today AND dt_venc <= @weekEnd), 0) AS qtd_semana,
-        COALESCE(SUM(CASE WHEN dt_venc >= @today AND dt_venc <= @weekEnd THEN valor_cents END), 0) AS total_semana
+        COALESCE(SUM(COALESCE(dt_rep, dt_venc) < @today), 0) AS qtd_vencidos,
+        COALESCE(SUM(CASE WHEN COALESCE(dt_rep, dt_venc) < @today THEN valor_cents END), 0) AS total_vencidos,
+        COALESCE(SUM(COALESCE(dt_rep, dt_venc) = @today), 0) AS qtd_hoje,
+        COALESCE(SUM(CASE WHEN COALESCE(dt_rep, dt_venc) = @today THEN valor_cents END), 0) AS total_hoje,
+        COALESCE(SUM(COALESCE(dt_rep, dt_venc) >= @today AND COALESCE(dt_rep, dt_venc) <= @weekEnd), 0) AS qtd_semana,
+        COALESCE(SUM(CASE WHEN COALESCE(dt_rep, dt_venc) >= @today AND COALESCE(dt_rep, dt_venc) <= @weekEnd THEN valor_cents END), 0) AS total_semana
       FROM titulos WHERE dt_pag IS NULL`).get({ today, weekEnd });
     return {
       abertos: { qtd: row.qtd, valor: money(row.total) },
@@ -38,7 +39,7 @@ class DashboardRepository {
         COALESCE(SUM(CASE WHEN d BETWEEN 31 AND 60 THEN 1 END), 0) AS q2, COALESCE(SUM(CASE WHEN d BETWEEN 31 AND 60 THEN v END), 0) AS v2,
         COALESCE(SUM(CASE WHEN d BETWEEN 61 AND 90 THEN 1 END), 0) AS q3, COALESCE(SUM(CASE WHEN d BETWEEN 61 AND 90 THEN v END), 0) AS v3,
         COALESCE(SUM(CASE WHEN d > 90 THEN 1 END), 0) AS q4, COALESCE(SUM(CASE WHEN d > 90 THEN v END), 0) AS v4
-      FROM (SELECT CAST(julianday(?) - julianday(dt_venc) AS INTEGER) AS d, valor_cents AS v FROM titulos WHERE dt_pag IS NULL AND dt_venc < ?)`).get(today, today);
+      FROM (SELECT CAST(julianday(?) - julianday(COALESCE(dt_rep, dt_venc)) AS INTEGER) AS d, valor_cents AS v FROM titulos WHERE dt_pag IS NULL AND COALESCE(dt_rep, dt_venc) < ?)`).get(today, today);
     return [
       { faixa: '1 a 30 dias', qtd: row.q1, valor: money(row.v1) },
       { faixa: '31 a 60 dias', qtd: row.q2, valor: money(row.v2) },
@@ -50,8 +51,8 @@ class DashboardRepository {
   /** A vencer por mês (YYYY-MM) a partir de `fromDate`, limitado a `toMonth` inclusive. */
   dueByMonth(fromDate, toMonth) {
     return this.db.prepare(`
-      SELECT substr(dt_venc, 1, 7) AS mes, COUNT(*) AS qtd, SUM(valor_cents) AS valor
-      FROM titulos WHERE dt_pag IS NULL AND dt_venc >= ? AND substr(dt_venc, 1, 7) <= ? GROUP BY mes ORDER BY mes`)
+      SELECT substr(COALESCE(dt_rep, dt_venc), 1, 7) AS mes, COUNT(*) AS qtd, SUM(valor_cents) AS valor
+      FROM titulos WHERE dt_pag IS NULL AND COALESCE(dt_rep, dt_venc) >= ? AND substr(COALESCE(dt_rep, dt_venc), 1, 7) <= ? GROUP BY mes ORDER BY mes`)
       .all(fromDate, toMonth).map((r) => ({ mes: r.mes, qtd: r.qtd, valor: money(r.valor) }));
   }
 

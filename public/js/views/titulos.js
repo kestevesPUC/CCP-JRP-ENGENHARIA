@@ -1,5 +1,5 @@
 import { api, queryString } from '../api.js';
-import { esc, brl, dt, today } from '../format.js';
+import { esc, brl, dt, today, dueDate } from '../format.js';
 import { icon } from '../icons.js';
 import { state, loadLists, options } from '../state.js';
 import { view, notify, fail, openDialog, confirmDialog } from '../ui.js';
@@ -25,8 +25,8 @@ export function setTituloFilters(filters) {
 
 const statusTag = (t, hoje) => {
   if (t.baixa) return `<span class="tag pago">${icon('check')}Pago ${dt(t.baixa.dtpag)}</span>`;
-  if (t.dtvec < hoje) return `<span class="tag venc">${icon('alert')}Vencido</span>`;
-  if (t.dtvec === hoje) return `<span class="tag hoje">${icon('calendar')}Vence hoje</span>`;
+  if (dueDate(t) < hoje) return `<span class="tag venc">${icon('alert')}Vencido</span>`;
+  if (dueDate(t) === hoje) return `<span class="tag hoje">${icon('calendar')}Vence hoje</span>`;
   return `<span class="tag aberto">${icon('clock')}Em aberto</span>`;
 };
 
@@ -81,12 +81,12 @@ export async function viewTitulos() {
     searchPlaceholder: 'Pesquisar por documento, fornecedor, histórico, natureza ou valor…',
     debounceMs: 300,
     columns: [
-      { label: 'Venc.', sort: (t) => t.dtvec, cell: (t) => `${dt(t.dtvec)}${t.dtrep ? `<br><small>reprog. ${dt(t.dtrep)}</small>` : ''}` },
+      { label: 'Venc.', sort: (t) => dueDate(t), cell: (t) => `${dt(dueDate(t))}${t.dtrep ? `<br><small>reprogramado · original ${dt(t.dtvec)}</small>` : ''}` },
       { label: 'Doc.', sort: (t) => t.docum, cell: (t) => esc(t.docum) },
       { label: 'Fornecedor', sort: (t) => t.fornecedor, cell: (t) => esc(t.fornecedor) },
       { label: 'Histórico', sort: (t) => t.histo, cell: (t) => esc(t.histo) },
       { label: 'Valor', align: 'right', sort: (t) => t.valor, cell: (t) => brl(t.valor) },
-      { label: 'Situação', sort: (t) => (t.baixa ? 2 : t.dtvec < hoje ? 0 : 1), cell: (t) => statusTag(t, hoje) },
+      { label: 'Situação', sort: (t) => (t.baixa ? 2 : dueDate(t) < hoje ? 0 : 1), cell: (t) => statusTag(t, hoje) },
     ],
     rowActions: editable ? (t) => rowActions(t, me.nivel) : undefined,
     newLabel: 'Incluir título',
