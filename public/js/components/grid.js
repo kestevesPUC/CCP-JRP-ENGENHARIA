@@ -62,8 +62,12 @@ export function createGrid(host, config) {
   const info = host.querySelector('.grid-info');
   const tbody = host.querySelector('tbody');
 
-  // Cada ação é um botão visível na linha (nada fica escondido em menus); `title` mostra o nome completo ao passar o mouse.
-  const actionButton = (action) => `<button type="button" class="btn alt sm${action.danger ? ' danger' : ''}" data-a="${action.a}" title="${esc(action.title || action.label)}">${esc(action.label)}</button>`;
+  // Cada ação é um botão só com ícone, sempre visível na linha; a dica (data-tip) diz o que ele faz ao passar o mouse.
+  const ACTION_ICONS = { baixa: 'cash', rec: 'cash', edit: 'edit', rep: 'calendar', notif: 'send', cobrar: 'send', est: 'undo', del: 'trash', pwd: 'key', detalhes: 'eye' };
+  const actionButton = (action) => {
+    const tip = esc(action.title || action.label);
+    return `<button type="button" class="btn alt sm icon-btn${action.danger ? ' danger' : ''}" data-a="${action.a}" data-tip="${tip}" aria-label="${tip}">${icon(action.icon || ACTION_ICONS[action.a] || 'dots')}</button>`;
+  };
   const actionsCell = (row) => rowActions(row).map(actionButton).join('');
 
   const sortedRows = () => {

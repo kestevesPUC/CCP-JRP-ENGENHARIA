@@ -80,7 +80,7 @@ export async function viewCadastro(resource) {
     search: mem.q,
     searchPlaceholder: cfg.placeholder,
     columns: cfg.columns,
-    rowActions: editable ? () => [{ a: 'edit', label: 'Editar' }, { a: 'del', label: 'Excluir', danger: true }] : undefined,
+    rowActions: editable ? () => [{ a: 'edit', label: 'Editar', title: `Editar ${cfg.singular}` }, { a: 'del', label: 'Excluir', title: `Excluir ${cfg.singular}`, danger: true }] : undefined,
     newLabel: cfg.newLabel,
     onNew: editable ? () => openForm(resource, cfg, null, reload) : undefined,
     onExport: () => { location.href = `/api/exportar/${resource}`; },

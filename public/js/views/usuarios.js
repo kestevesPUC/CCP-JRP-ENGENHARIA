@@ -26,7 +26,7 @@ export async function viewUsuarios() {
       { label: 'Telefone', cell: (u) => esc(u.telefone) },
       { label: 'Nascimento', cell: (u) => dt(u.nascimento) },
     ],
-    rowActions: () => [{ a: 'edit', label: 'Editar' }, { a: 'pwd', label: 'Redefinir senha' }, { a: 'del', label: 'Excluir', danger: true }],
+    rowActions: () => [{ a: 'edit', label: 'Editar', title: 'Editar dados do usuário' }, { a: 'pwd', label: 'Redefinir senha', title: 'Redefinir a senha do usuário' }, { a: 'del', label: 'Excluir', title: 'Excluir usuário', danger: true }],
     newLabel: 'Novo usuário',
     onNew: () => openForm(reload),
     onExport: () => { location.href = '/api/backup'; },

@@ -33,12 +33,12 @@ export function saudacaoDoDia(agora = new Date()) {
   return 'Boa noite';
 }
 
-/** Empresas são saudadas pelo nome em negrito ("equipe da *Empresa X*"); pessoas, pelo primeiro nome. */
+/** Sempre com o nome COMPLETO: empresas como "equipe da *Empresa X*" (negrito); pessoas pelo nome inteiro. */
 function greeting(name, agora) {
   const clean = String(name || '').trim();
   const salutation = saudacaoDoDia(agora);
   if (!clean) return `${salutation}!`;
-  return COMPANY_NAME.test(clean) ? `${salutation}, equipe da ${bold(properName(clean))}!` : `${salutation}, ${properName(clean.split(/\s+/)[0])}!`;
+  return COMPANY_NAME.test(clean) ? `${salutation}, equipe da ${bold(properName(clean))}!` : `${salutation}, ${properName(clean)}!`;
 }
 
 const lines = (...parts) => parts.join('\n');

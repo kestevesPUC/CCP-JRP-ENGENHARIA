@@ -68,7 +68,7 @@ export async function viewAuditoria() {
       { label: 'Entidade', sort: (e) => e.entidade, cell: (e) => `${esc(label(ENTITY_LABEL, e.entidade))}${e.entidadeId ? ` <small>#${e.entidadeId}</small>` : ''}` },
       { label: 'Descrição', cell: (e) => esc(e.descricao) },
     ],
-    rowActions: () => [{ a: 'detalhes', label: 'Detalhes' }],
+    rowActions: () => [{ a: 'detalhes', label: 'Detalhes', title: 'Ver detalhes (antes e depois)' }],
     onExport: () => { location.href = `/api/exportar/auditoria?${query()}`; },
     onSearch: (q) => { current.q = q; refresh(); },
     onFilters: () => openFilterDialog({

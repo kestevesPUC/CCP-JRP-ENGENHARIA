@@ -26,9 +26,9 @@ const statusTag = (t, hoje) => {
 /** Ações da linha: a primeira fica visível, as demais vão para o menu "⋯" do grid. */
 const rowActions = (t, nivel) => {
   const actions = [];
-  if (!t.recebimento) actions.push({ a: 'rec', label: 'Receber' }, { a: 'cobrar', label: 'Cobrar', title: 'Cobrar devedor por WhatsApp' }, { a: 'edit', label: 'Alterar' });
-  if (t.recebimento && nivel === 'A') actions.push({ a: 'est', label: 'Estornar', title: 'Estornar recebimento' });
-  if (!t.recebimento || nivel === 'A') actions.push({ a: 'del', label: 'Excluir', danger: true });
+  if (!t.recebimento) actions.push({ a: 'rec', label: 'Receber', title: 'Receber título (registrar recebimento)' }, { a: 'cobrar', label: 'Cobrar', title: 'Cobrar devedor por WhatsApp' }, { a: 'edit', label: 'Alterar', title: 'Alterar título' });
+  if (t.recebimento && nivel === 'A') actions.push({ a: 'est', label: 'Estornar', title: 'Estornar recebimento (volta para Em aberto)' });
+  if (!t.recebimento || nivel === 'A') actions.push({ a: 'del', label: 'Excluir', title: 'Excluir título', danger: true });
   return actions;
 };
 
