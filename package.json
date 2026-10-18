@@ -1,6 +1,6 @@
 {
   "name": "ccp-node",
-  "version": "2.1.6",
+  "version": "2.1.7",
   "description": "CCP — Controle de Contas a Pagar (JRP Engenharia), recriação em Node.js do sistema Clipper original",
   "private": true,
   "main": "electron-main.js",
