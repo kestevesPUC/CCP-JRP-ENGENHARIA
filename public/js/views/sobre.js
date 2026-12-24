@@ -19,7 +19,7 @@ export async function openAbout() {
   const admin = state.me.nivel === 'A';
   openDialog(`<h2>CCP — Controle de Contas a Pagar</h2>
     <dl class="detail"><dt>Versão</dt><dd><b>${esc(info.versao)}</b></dd>
-    <dt>Desenvolvido por</dt><dd><a href="https://kaio-gomes-site.vercel.app" target="_blank" rel="noopener noreferrer"><b>Kaio Gomes</b></a></dd>
+    <dt>Desenvolvido por</dt><dd><a href="https://kaiogomes.com.br" target="_blank" rel="noopener noreferrer"><b>Kaio Gomes</b></a></dd>
     <dt>Dados</dt><dd>Gravados neste computador (SQLite) e mantidos ao atualizar, desinstalar ou reinstalar o programa.</dd></dl>
     <h3>Atualizações</h3><div id="updateStatus">${statusBlock(info)}</div>
     ${admin ? `<div class="row"><button type="button" class="btn alt" id="checkUpdate">${icon('download')}Verificar atualização</button>
