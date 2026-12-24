@@ -3,7 +3,7 @@
 Sistema de contas a pagar da **JRP Engenharia**, recriado em Node.js a partir do programa original em Clipper (CCP.EXE).
 Aplicativo de desktop para Windows (instalador), com dados em SQLite no próprio computador.
 
-Desenvolvido por [Kaio Gomes](https://kaio-gomes-site.vercel.app).
+Desenvolvido por [Kaio Gomes](https://kaiogomes.com.br).
 
 ## O que o sistema faz
 
